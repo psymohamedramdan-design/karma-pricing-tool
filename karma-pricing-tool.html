@@ -179,12 +179,14 @@ table.lines tr.sum td{border-bottom:none;font-size:18px;padding-top:12px}
   <label for="c-bagcolor">لون الشنطة</label>
   <input type="text" id="c-bagcolor" value="أبيض">
   <label for="c-printcolor">لون الطباعة</label>
-  <input type="text" id="c-printcolor" value="ذهبي">
-  <div class="row"><span class="rl">لون طباعة تاني<span class="rs">0.20 جنيه للشنطة</span></span>
+  <input type="text" id="c-printcolor" value="لون واحد">
+  <div class="row"><span class="rl">لون طباعة تاني<span class="rs">0.30 جنيه للشنطة</span></span>
     <div class="seg" data-key="cakeExtraColor"><button data-v="0" class="on">لأ</button><button data-v="1">أيوه</button></div></div>
+  <div class="row"><span class="rl">ذهبي / فضي<span class="rs">+0.35 جنيه للشنطة</span></span>
+    <div class="seg" data-key="cakeGold"><button data-v="0" class="on">لأ</button><button data-v="1">أيوه</button></div></div>
   <label>الأكلاشيه</label>
   <div class="seg" data-key="cakeCliche" style="display:flex">
-    <button data-v="cake" class="on">تورتة 450</button><button data-v="box">بوكس 700</button><button data-v="none">مدفوع قبل كده</button>
+    <button data-v="cake" class="on">تورتة من 450</button><button data-v="box">بوكس 700</button><button data-v="none">مدفوع قبل كده</button>
   </div>
 </section>
 
@@ -366,12 +368,15 @@ var DATA = {
     minQty: 100
   },
   cake: {
-    sizes: ["25×25","30×30","35×35","40×40","45×45"],
-    known: {"30×30": 5.50},           /* المسجل بس */
+    /* بوستر أسعار التورتة — مصنع كارما 16/12 (لون واحد، لكل شنطة) */
+    sizes: ["30×30","30×35","35×35","35×40","40×40","45×40","45×45"],
+    table: {"30×30":4.75,"30×35":5.25,"35×35":5.75,"35×40":6.10,"40×40":6.75,"45×40":7.00,"45×45":7.30},
     minQty: 1000,
-    extraColor: 0.20,
+    extraColor: 0.30,
+    gold: 0.35,
     clicheCake: 450,
-    clicheBox: 700
+    clicheBox: 700,
+    leadHours: 48
   },
   notebook: {
     minQty: 2, priceUnder5: 45, priceFrom5: 35,
@@ -391,9 +396,9 @@ var DATA = {
   covers: {
     weights: [250, 270, 300],
     table: {
-      250: { 500: { celofan: 3350, youfi: 3000 }, 1000: { celofan: 4750, youfi: 4300 } },
-      270: { 500: { celofan: 3550, youfi: 3100 }, 1000: { celofan: 4900, youfi: 4650 } },
-      300: { 500: { celofan: 3900, youfi: 3300 }, 1000: { celofan: 5100, youfi: 4750 } }
+      250: { 500: { celofan: 3370, youfi: 3020 }, 1000: { celofan: 4770, youfi: 4320 } },
+      270: { 500: { celofan: 3570, youfi: 3120 }, 1000: { celofan: 4920, youfi: 4670 } },
+      300: { 500: { celofan: 3920, youfi: 3320 }, 1000: { celofan: 5120, youfi: 4770 } }
     },
     leadDays: 5
   },
@@ -420,17 +425,17 @@ var DATA = {
   },
   stickers: {
     /* كل الأسعار لكل 1000 استيكر — من كتالوج مون فاميلي */
-    base: { "2×2":200, "3×3":295, "4×4":400, "5×5":525 },
-    offer: { "4×4":200, "5×5":240, "6×6":280, "7×7":350, "8×8":450, "9×9":570, "10×10":720 },
+    base: { "2×2":220, "3×3":315, "4×4":420, "5×5":545 },
+    offer: { "4×4":220, "5×5":260, "6×6":300, "7×7":370, "8×8":470, "9×9":590, "10×10":740 },
     bulk: [
-      { id:"b6000", label:"6000 استيكر 5×5 دايري", size:"5×5 دايري", qty:6000, plain:1700, plastic:1900 },
-      { id:"b4000", label:"4000 استيكر 7×7", size:"7×7", qty:4000, plain:1750, plastic:2000 }
+      { id:"b6000", label:"6000 استيكر 5×5 دايري", size:"5×5 دايري", qty:6000, plain:1720, plastic:1920 },
+      { id:"b4000", label:"4000 استيكر 7×7", size:"7×7", qty:4000, plain:1770, plastic:2020 }
     ],
     piece: [
-      { size:"2×2", count:247, price:90 }, { size:"2.5×2.5", count:167, price:90 },
-      { size:"3×3", count:115, price:90 }, { size:"4×4", count:70, price:70 },
-      { size:"5×5", count:40, price:70 }, { size:"6×6", count:30, price:70 },
-      { size:"7×7", count:24, price:70 }
+      { size:"2×2", count:247, price:110 }, { size:"2.5×2.5", count:167, price:110 },
+      { size:"3×3", count:115, price:110 }, { size:"4×4", count:70, price:90 },
+      { size:"5×5", count:40, price:90 }, { size:"6×6", count:30, price:90 },
+      { size:"7×7", count:24, price:90 }
     ],
     leadDays: 5
   },
@@ -573,30 +578,39 @@ function computeQuote(s){
 
   if (s.type === "cake"){
     var cq = Math.floor(s.qty || 0);
-    if (!cq || cq < DATA.cake.minQty){ out.error = "أقل كمية للتورتة والبوكس " + DATA.cake.minQty + " قطعة."; return out; }
-    var cp = Number(s.cakePrice);
-    if (!cp || cp <= 0){ out.error = "اكتب سعر الشنطة من ورقة أسعار التورتة."; return out; }
+    var ctbl = DATA.cake.table[s.size];
+    if (!ctbl){ out.error = "المقاس ده مش في بوستر أسعار التورتة."; return out; }
+    if (!cq || cq < DATA.cake.minQty){ out.error = "أقل كمية للتورتة " + DATA.cake.minQty + " قطعة."; return out; }
+    var cp = Number(s.cakePrice) > 0 ? Number(s.cakePrice) : ctbl;
+    if (Math.abs(cp - ctbl) > 0.001){
+      out.flags.push("السعر اللي كتبته (" + money2(cp) + ") مختلف عن البوستر (" + money2(ctbl) + ") — اتحسب باللي كتبته.");
+    }
     var cu = cp;
-    out.lines.push({ label:"شنطة " + s.size, detail: ltr(money(cp) + " × " + cq), amount: r2(cp*cq), unit: cp });
+    out.lines.push({ label:"شنطة " + s.size, detail: ltr(money(cp) + " × " + cq) + " · لون واحد", amount: r2(cp*cq), unit: cp });
     if (s.cakeExtraColor){
       cu = r2(cu + DATA.cake.extraColor);
-      out.lines.push({ label:"لون طباعة تاني", detail:ltr("+0.20 × " + cq), amount: r2(DATA.cake.extraColor*cq), unit: DATA.cake.extraColor });
+      out.lines.push({ label:"لون طباعة تاني", detail: ltr("+" + money2(DATA.cake.extraColor) + " × " + cq), amount: r2(DATA.cake.extraColor*cq), unit: DATA.cake.extraColor });
+    }
+    if (s.cakeGold){
+      cu = r2(cu + DATA.cake.gold);
+      out.lines.push({ label:"ذهبي / فضي", detail: ltr("+" + money2(DATA.cake.gold) + " × " + cq), amount: r2(DATA.cake.gold*cq), unit: DATA.cake.gold });
     }
     var cc = 0;
-    if (s.cakeCliche === "cake"){ cc = DATA.cake.clicheCake; out.lines.push({ label:"اكلاشيه تورتة", detail:"450 · وش واحد لون واحد · لكل تصميم لكل 1000", amount: cc, unit: cc }); }
+    if (s.cakeCliche === "cake"){ cc = DATA.cake.clicheCake; out.lines.push({ label:"اكلاشيه تورتة", detail:"من 450 · وش واحد لون واحد · لكل تصميم لكل 1000", amount: cc, unit: cc }); }
     if (s.cakeCliche === "box"){ cc = DATA.cake.clicheBox; out.lines.push({ label:"اكلاشيه بوكس", detail:"700 · وش واحد لون واحد", amount: cc, unit: cc }); }
     if (s.cakeCliche === "none"){ out.notes.push("الأكلاشيه مدفوع قبل كده."); }
     var MC = ["سعر الشنطة: " + money2(cp) + " جنيه"];
-    if (s.cakeExtraColor) MC.push("لون طباعة تاني: " + ltr("+" + money2(DATA.cake.extraColor)) + " جنيه للشنطة");
-    if (cc > 0) MC.push("الأكلاشيه: " + money(cc) + " جنيه (مرة واحدة)");
+    if (s.cakeExtraColor) MC.push("لون طباعة تاني: +" + money2(DATA.cake.extraColor) + " جنيه للشنطة");
+    if (s.cakeGold) MC.push("ذهبي / فضي: +" + money2(DATA.cake.gold) + " جنيه للشنطة");
+    if (cc > 0) MC.push("الأكلاشيه: " + money(cc) + " جنيه (مرة واحدة، ويزيد حسب مساحة الطباعة)");
     out.msg = MC;
     out.unit = cu; out.qty = cq; out.cliche = cc;
     out.total = r2(cu*cq + cc);
     out.ok = true;
-    out.flags.push("أسعار التورتة والبوكس لكل مقاس مش مسجلة عندي كاملة. المسجل: 30×30 = 5.50 لون واحد. السعر اللي كتبته هو اللي اتحسب — راجعه على ورقة الأسعار.");
+    out.notes.push("من بوستر أسعار التورتة (16/12): لون واحد · أقل كمية 1000 قطعة · الأكلاشيه من 450 ويزيد حسب مساحة الطباعة · التنفيذ 48 ساعة · الشحن 3 ل 5 أيام.");
+    if (s.cakeCliche === "box") out.flags.push("سعر شنطة البوكس مش مسجل عندي — الأرقام دي للتورتة، والبوكس كليشيه 700 بس.");
     return out;
   }
-
   if (s.type === "notebook"){
     var n = Math.floor(s.qty || 0);
     if (!n || n < DATA.notebook.minQty){ out.error = "دفتر واحد مش مسموح — أقل كمية " + DATA.notebook.minQty + " دفاتر."; return out; }
@@ -710,7 +724,9 @@ function computeQuote(s){
     out.total = stot;
     out.ok = true;
     if (s.stMode === "base"){
-      out.notes.push("فيه عرض على الألف: 4×4 = 200 · 5×5 = 240 · 6×6 = 280 · 7×7 = 350 · 8×8 = 450 · 9×9 = 570 · 10×10 = 720 — العرض للمربع والمستطيل بس.");
+      var offPairs = [];
+      for (var ok2 in DATA.stickers.offer) offPairs.push(ok2 + " = " + DATA.stickers.offer[ok2]);
+      out.notes.push("فيه عرض على الألف: " + offPairs.join(" · ") + " — العرض للمربع والمستطيل بس.");
     } else {
       out.notes.push("العرض على الاستيكرات المربع والمستطيل بس.");
     }
@@ -757,6 +773,7 @@ function buildMessage(s, q){
     var pr = [];
     if (s.printColor) pr.push(s.printColor);
     if (s.type === "printed" && s.gold && (s.printColor || "").indexOf("ذهب") === -1) pr.push("ذهبي");
+    if (s.type === "cake" && s.cakeGold && (s.printColor || "").indexOf("ذهب") === -1) pr.push("ذهبي / فضي");
     pr.push(s.twoSides ? "وش وضهر" : "وش واحد");
     if (s.extraColor || s.cakeExtraColor) pr.push("لونين");
     L.push("الطباعة: " + pr.join(" · "));
@@ -803,8 +820,12 @@ function buildMessage(s, q){
     L.push("");
     L.push("العربون: " + money(dep) + " جنيه، والباقي " + money(r2(q.total - dep)) + " جنيه عند الاستلام.");
   }
-  var lead = (s.type === "sticker" || s.type === "cards" || s.type === "covers") ? 5 : 3;
-  L.push("مدة التنفيذ: " + lead + " أيام قبل الشحن.");
+  if (s.type === "cake"){
+    L.push("مدة التنفيذ: 48 ساعة، والشحن 3 ل 5 أيام.");
+  } else {
+    var lead = (s.type === "sticker" || s.type === "cards" || s.type === "covers") ? 5 : 3;
+    L.push("مدة التنفيذ: " + lead + " أيام قبل الشحن.");
+  }
   return L.join("\n");
 }
 /*==ENDCORE==*/
@@ -830,7 +851,7 @@ var S = {
   twoSides:0, gold:0, extraColor:0, extHandle:0, customerBags:0,
   clicheMode:"silk", clicheSizes:1,
   plainMode:"kilo", plainSize:"30×30", kg:30, plainQty:100,
-  cakeSize:"30×30", cakeQty:1000, cakePrice:5.50, cakeExtraColor:0, cakeCliche:"cake",
+  cakeSize:"30×30", cakeQty:1000, cakePrice:4.75, cakeExtraColor:0, cakeGold:0, cakeCliche:"cake",
   nQty:5, numbered:0,
   cardType:"يوفي وش فقط", cardQty:100, punching:0,
   thSize:"30×40", thQty:1000, thPrice:0, thHandle:"kolwa", thGusset:0,
@@ -950,7 +971,7 @@ function render(){
     twoSides:S.twoSides, gold:S.gold, extraColor:S.extraColor, extHandle:S.extHandle,
     customerBags:S.customerBags, clicheMode:S.clicheMode, clicheSizes:S.clicheSizes,
     plainMode:S.plainMode, kg:S.kg,
-    cakePrice:S.cakePrice, cakeExtraColor:S.cakeExtraColor, cakeCliche:S.cakeCliche,
+    cakePrice:S.cakePrice, cakeExtraColor:S.cakeExtraColor, cakeGold:S.cakeGold, cakeCliche:S.cakeCliche,
     numbered:S.numbered, cardType:S.cardType, punching:S.punching,
     ship:S.ship, depositPct:S.depositPct
   };
@@ -962,7 +983,7 @@ function render(){
   if (S.type === "sticker"){ st.size = S.stSize; st.stSize = (S.stMode === "piece") ? S.stPieceSize : S.stSize; st.qty = S.stQty; }
   if (S.type === "covers"){ st.cvQty = S.cvQty; }
   if (S.type === "plain") st.qty = (S.plainMode === "kilo") ? S.plainQty : S.plainQty;
-  if (S.type === "cake"){ st.bagColor = S.cakeBagColor; st.printColor = S.cakePrintColor; }
+  if (S.type === "cake"){ st.bagColor = S.cakeBagColor; st.printColor = S.cakePrintColor; st.qty = S.cakeQty; }
   if (S.type === "notebook") st.qty = S.nQty;
   if (S.type === "cards") st.qty = S.cardQty;
   if (S.type === "plain") st.size = S.plainSize;
@@ -1109,10 +1130,10 @@ $("p-size").addEventListener("change", function(){ S.size = this.value; render()
 $("s-size").addEventListener("change", function(){ S.plainSize = this.value; syncPlain(); render(); });
 $("c-size").addEventListener("change", function(){
   S.cakeSize = this.value;
-  var kn = DATA.cake.known[this.value];
+  var kn = DATA.cake.table[this.value];
   $("c-price").value = kn ? kn : "";
   S.cakePrice = kn ? kn : 0;
-  $("cake-hint").textContent = kn ? "السعر المسجل للمقاس ده: " + kn + " جنيه (لون واحد)." : "مفيش سعر مسجل للمقاس ده — اكتبه من ورقة أسعار التورتة.";
+  $("cake-hint").textContent = kn ? ("سعر البوستر للمقاس ده: " + money2(kn) + " جنيه للشنطة (لون واحد).") : "المقاس ده مش في البوستر — اكتب السعر بنفسك.";
   render();
 });
 $("k-type").addEventListener("change", function(){ S.cardType = this.value; render(); });
@@ -1137,8 +1158,8 @@ $("ship").addEventListener("change", function(){
 
 /* التشغيل */
 initSelects();
-$("c-price").value = DATA.cake.known[S.cakeSize] || "";
-$("cake-hint").textContent = "السعر المسجل: 30×30 = 5.50 جنيه (لون واحد).";
+$("c-price").value = DATA.cake.table[S.cakeSize] || "";
+$("cake-hint").textContent = "سعر البوستر للمقاس ده: " + money2(DATA.cake.table[S.cakeSize]) + " جنيه للشنطة (لون واحد).";
 $("ship-hint").textContent = DATA.shipping[0].hint;
 thRefresh(true);
 stRefresh();
