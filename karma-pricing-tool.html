@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e6b45">
+<title>أداة تسعير الأوردرات — مصنع كارما</title>
+<style>
+:root{
+  --bg:#f4f1ea; --card:#ffffff; --ink:#15201a; --muted:#5b6b62;
+  --green:#0e6b45; --green2:#0a5236; --gold:#a8760f;
+  --warn:#a4261d; --warnbg:#fdeceb; --line:#dcd7cc; --ok:#0e6b45;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Segoe UI","Noto Naskh Arabic",Tahoma,Arial,sans-serif;
+  font-size:19px; line-height:1.65; direction:rtl;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:780px;margin:0 auto;padding:0 12px 70px}
+header.top{background:var(--green);color:#fff;padding:18px 16px 16px;border-radius:0 0 20px 20px;margin:0 -12px 0}
+h1{font-size:25px;margin:0 0 2px;font-weight:800}
+.sub{font-size:15px;opacity:.9}
+.brandrow{display:flex;gap:10px;margin-top:14px}
+.brandbtn{flex:1;padding:13px 8px;border-radius:13px;border:2px solid rgba(255,255,255,.5);
+  background:transparent;color:#fff;font-size:17px;font-weight:800;font-family:inherit;cursor:pointer}
+.brandbtn.on{background:#fff;color:var(--green2);border-color:#fff}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 12px}
+.tab{padding:13px 4px;font-size:14px;font-weight:800;border-radius:13px;border:2px solid var(--line);
+  background:#fff;color:var(--ink);font-family:inherit;cursor:pointer;line-height:1.3}
+.tab.on{background:var(--green);border-color:var(--green);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.card h2{font-size:20px;margin:0 0 10px;font-weight:800}
+label{display:block;font-weight:800;margin:14px 0 6px;font-size:16px}
+label:first-of-type{margin-top:4px}
+select,input[type=number],input[type=text],textarea{
+  width:100%;padding:15px 14px;font-size:20px;border:2px solid var(--line);border-radius:13px;
+  background:#fff;color:var(--ink);font-family:inherit;font-weight:700;
+}
+input[type=number]{direction:ltr;text-align:right}
+select{appearance:none;background-image:none}
+textarea{font-size:17px;line-height:1.7;font-weight:600;min-height:230px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{padding:11px 16px;font-size:16px;font-weight:800;border-radius:999px;border:2px solid var(--line);
+  background:#fff;color:var(--ink);font-family:inherit;cursor:pointer}
+.chip.on{background:#e6f2ec;border-color:var(--green);color:var(--green2)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;
+  border:2px solid var(--line);border-radius:13px;margin-top:10px;flex-wrap:wrap}
+.row .rl{font-size:16px;font-weight:800;flex:1 1 55%}
+.row .rs{font-size:13px;font-weight:600;color:var(--muted);display:block}
+.seg{display:flex;gap:6px;flex:0 0 auto}
+.seg button{padding:11px 16px;font-size:16px;font-weight:800;border-radius:11px;border:2px solid var(--line);
+  background:#fff;color:var(--ink);font-family:inherit;cursor:pointer;min-width:64px}
+.seg button.on{background:var(--green);border-color:var(--green);color:#fff}
+.hint{font-size:14px;color:var(--muted);margin-top:8px;font-weight:600}
+.total{background:var(--green2);color:#fff;border-radius:16px;padding:16px;text-align:center;margin-bottom:14px}
+.total .tl{font-size:16px;opacity:.9}
+.total .tv{font-size:44px;font-weight:800;line-height:1.15;direction:ltr}
+.total .tu{font-size:17px;opacity:.9}
+table.lines{width:100%;border-collapse:collapse;font-size:16px}
+table.lines td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+table.lines td.amt{text-align:left;white-space:nowrap;font-weight:800;direction:ltr}
+table.lines td.lbl{font-weight:700}
+table.lines .dt{display:block;font-size:13px;color:var(--muted);font-weight:600}
+table.lines tr.sum td{border-bottom:none;font-size:18px;padding-top:12px}
+.warnbox{background:var(--warnbg);border:2px solid #e5b4b0;border-radius:13px;padding:12px 14px;margin-top:12px}
+.warnbox h3{margin:0 0 6px;font-size:16px;color:var(--warn);font-weight:800}
+.warnbox ul{margin:0;padding-inline-start:20px;font-size:14px;color:#5d1a15;font-weight:600}
+.warnbox li{margin-bottom:5px}
+.okbox{background:#e6f2ec;border:2px solid #b7d9c6;border-radius:13px;padding:10px 14px;margin-top:12px;
+  font-size:14px;color:var(--green2);font-weight:700}
+.btn{display:block;width:100%;padding:17px;font-size:20px;font-weight:800;border-radius:14px;border:none;
+  background:var(--green);color:#fff;font-family:inherit;cursor:pointer;margin-top:12px}
+.btn.alt{background:#fff;color:var(--green2);border:2px solid var(--green)}
+.btn:active{transform:translateY(1px)}
+.money{font-variant-numeric:tabular-nums}
+.foot{font-size:13px;color:var(--muted);text-align:center;margin-top:18px;line-height:1.9}
+.hide{display:none !important}
+@media (max-width:420px){body{font-size:18px}.total .tv{font-size:38px}.tab{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <h1>أداة تسعير الأوردرات</h1>
+  <div class="sub">مصنع كارما · تحسب لوحدها من غير نت</div>
+  <div class="brandrow" id="brandrow">
+    <button class="brandbtn on" data-brand="karma">مصنع كارما</button>
+    <button class="brandbtn" data-brand="pure">بيور باج</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab on" data-tab="printed">شنط مطبوعة</button>
+  <button class="tab" data-tab="plain">سادة</button>
+  <button class="tab" data-tab="cake">تورتة / بوكس</button>
+  <button class="tab" data-tab="notebook">دفاتر</button>
+  <button class="tab" data-tab="cards">كروت</button>
+  <button class="tab" data-tab="thousands">ألوفات 1000+</button>
+  <button class="tab" data-tab="sticker">استيكرات</button>
+  <button class="tab" data-tab="covers">أغلفة</button>
+</nav>
+
+<section class="card sec" id="sec-printed">
+  <h2>شنط مطبوعة</h2>
+  <label for="p-size">المقاس</label>
+  <select id="p-size"></select>
+  <label for="p-qty">الكمية (شنطة)</label>
+  <input type="number" id="p-qty" value="100" min="1" inputmode="numeric">
+  <div class="chips" id="p-qchips">
+    <button class="chip" data-q="100">100</button>
+    <button class="chip" data-q="200">200</button>
+    <button class="chip" data-q="500">500</button>
+    <button class="chip" data-q="1000">1000</button>
+    <button class="chip" data-q="2000">2000</button>
+    <button class="chip" data-q="4000">4000</button>
+    <button class="chip" data-q="6000">6000</button>
+  </div>
+  <div class="hint">اكتب أي كمية — الحساب بياخد سعر الشريحة اللي الرقم واقع فيها (100 / 500 / 1000 وفوق).</div>
+  <label for="p-bagcolor">لون الشنطة</label>
+  <input type="text" id="p-bagcolor" value="أبيض" placeholder="أبيض / أسود / أحمر...">
+  <label for="p-printcolor">لون الطباعة</label>
+  <input type="text" id="p-printcolor" value="أسود" placeholder="أسود / ذهبي / عنابي...">
+  <div class="row"><span class="rl">طباعة وش وضهر<span class="rs">+0.70 جنيه للشنطة</span></span>
+    <div class="seg" data-key="twoSides"><button data-v="0" class="on">لأ</button><button data-v="1">أيوه</button></div></div>
+  <div class="row"><span class="rl">طباعة ذهبي<span class="rs">+0.50 جنيه للشنطة</span></span>
+    <div class="seg" data-key="gold"><button data-v="0" class="on">لأ</button><button data-v="1">أيوه</button></div></div>
+  <div class="row"><span class="rl">لون طباعة تاني<span class="rs">أقل من 1000: مش بيزيد حاجة · من 1000: 0.20 جنيه</span></span>
+    <div class="seg" data-key="extraColor"><button data-v="0" class="on">لأ</button><button data-v="1">أيوه</button></div></div>
+  <div class="row"><span class="rl">يد خارجية<span class="rs">من 1000 وطالع بس · 0.25 جنيه</span></span>
+    <div class="seg" data-key="extHandle"><button data-v="0" class="on">لأ</button><button data-v="1">أيوه</button></div></div>
+  <div class="row"><span class="rl">الشنط من العميل<span class="rs">طباعة بس: 1 جنيه للشنطة + 50 اكلاشيه</span></span>
+    <div class="seg" data-key="customerBags"><button data-v="0" class="on">لأ</button><button data-v="1">أيوه</button></div></div>
+  <label>الأكلاشيه</label>
+  <div class="seg wide" data-key="clicheMode" style="display:flex">
+    <button data-v="silk" class="on">سلك سكرين 50</button><button data-v="flexo">فليكسو</button><button data-v="none">مدفوع قبل كده</button>
+  </div>
+  <label for="p-clichesizes">عدد المقاسات اللي عليها تصميم</label>
+  <input type="number" id="p-clichesizes" value="1" min="1" inputmode="numeric">
+  <div class="hint">كل مقاس ليه اكلاشيه لوحده. الأكلاشيه مرة واحدة بس ومش بيتكرر في نفس المقاس.</div>
+</section>
+
+<section class="card sec hide" id="sec-plain">
+  <h2>شنط سادة (من غير طباعة)</h2>
+  <label>طريقة الحساب</label>
+  <div class="seg" data-key="plainMode" style="display:flex">
+    <button data-v="kilo" class="on">بالكيلو</button><button data-v="count">بالعدد</button>
+  </div>
+  <label for="s-size">المقاس</label>
+  <select id="s-size"></select>
+  <div id="plain-kilo">
+    <label for="s-kg">الوزن (كيلو)</label>
+    <input type="number" id="s-kg" value="30" min="1" inputmode="numeric">
+    <div class="hint" id="kilo-hint"></div>
+  </div>
+  <div id="plain-count" class="hide">
+    <label for="s-qty">الكمية (شنطة)</label>
+    <input type="number" id="s-qty" value="100" min="1" inputmode="numeric">
+    <div class="hint">السعر = سعر الجدول ناقص 0.50 جنيه للشنطة.</div>
+  </div>
+</section>
+
+<section class="card sec hide" id="sec-cake">
+  <h2>شنط تورتة / بوكس</h2>
+  <label for="c-size">المقاس</label>
+  <select id="c-size"></select>
+  <label for="c-qty">الكمية (قطعة)</label>
+  <input type="number" id="c-qty" value="1000" min="1" inputmode="numeric">
+  <div class="chips" id="c-qchips">
+    <button class="chip" data-q="1000">1000</button>
+    <button class="chip" data-q="2000">2000</button>
+    <button class="chip" data-q="5000">5000</button>
+  </div>
+  <label for="c-price">سعر الشنطة (جنيه)</label>
+  <input type="number" id="c-price" step="0.05" min="0" inputmode="decimal">
+  <div class="hint" id="cake-hint"></div>
+  <label for="c-bagcolor">لون الشنطة</label>
+  <input type="text" id="c-bagcolor" value="أبيض">
+  <label for="c-printcolor">لون الطباعة</label>
+  <input type="text" id="c-printcolor" value="ذهبي">
+  <div class="row"><span class="rl">لون طباعة تاني<span class="rs">0.20 جنيه للشنطة</span></span>
+    <div class="seg" data-key="cakeExtraColor"><button data-v="0" class="on">لأ</button><button data-v="1">أيوه</button></div></div>
+  <label>الأكلاشيه</label>
+  <div class="seg" data-key="cakeCliche" style="display:flex">
+    <button data-v="cake" class="on">تورتة 450</button><button data-v="box">بوكس 700</button><button data-v="none">مدفوع قبل كده</button>
+  </div>
+</section>
+
+<section class="card sec hide" id="sec-notebook">
+  <h2>دفاتر</h2>
+  <label for="n-qty">عدد الدفاتر</label>
+  <input type="number" id="n-qty" value="5" min="1" inputmode="numeric">
+  <div class="chips" id="n-qchips">
+    <button class="chip" data-q="2">2</button>
+    <button class="chip" data-q="5">5</button>
+    <button class="chip" data-q="10">10</button>
+    <button class="chip" data-q="20">20</button>
+  </div>
+  <div class="row"><span class="rl">ترقيم الدفاتر<span class="rs">من 10 دفاتر · 45 للدفتر</span></span>
+    <div class="seg" data-key="numbered"><button data-v="0" class="on">لأ</button><button data-v="1">أيوه</button></div></div>
+  <div class="hint">دفتر واحد مش مسموح. أقل كمية 2 دفاتر بـ45 للدفتر، ومن 5 دفاتر بـ35 للدفتر. المقاس 20×25 (محتاج تأكيد).</div>
+</section>
+
+<section class="card sec hide" id="sec-cards">
+  <h2>كروت</h2>
+  <label for="k-type">نوع الكروت</label>
+  <select id="k-type"></select>
+  <label for="k-qty">عدد الكروت</label>
+  <input type="number" id="k-qty" value="100" min="1" inputmode="numeric">
+  <div class="chips" id="k-qchips">
+    <button class="chip" data-q="100">100</button>
+    <button class="chip" data-q="200">200</button>
+    <button class="chip" data-q="500">500</button>
+    <button class="chip" data-q="1000">1000</button>
+  </div>
+  <div class="row"><span class="rl">تخريم الكروت<span class="rs">100 جنيه</span></span>
+    <div class="seg" data-key="punching"><button data-v="0" class="on">لأ</button><button data-v="1">أيوه</button></div></div>
+</section>
+
+<section class="card sec hide" id="sec-thousands">
+  <h2>ألوفات 1000+ (ورقة المندوبين)</h2>
+  <div class="hint">طباعة لون واحد وش واحد · أقل كمية 1000 قطعة. الأرقام من كارت 16/12، والزيادة (+0.75 لحد 30×30، و+1 من 30×35) محسوبة جوه الأرقام.</div>
+  <label for="th-size">المقاس</label>
+  <select id="th-size"></select>
+  <label for="th-qty">الكمية (قطعة)</label>
+  <input type="number" id="th-qty" value="1000" min="1" inputmode="numeric">
+  <div class="chips" id="th-qchips">
+    <button class="chip" data-q="1000">1000</button>
+    <button class="chip" data-q="2000">2000</button>
+    <button class="chip" data-q="5000">5000</button>
+    <button class="chip" data-q="10000">10000</button>
+  </div>
+  <label for="th-price">سعر الشنطة (جنيه)</label>
+  <input type="number" id="th-price" step="0.01" min="0" inputmode="decimal">
+  <div class="hint" id="th-hint"></div>
+  <div class="row"><span class="rl">نوع اليد</span>
+    <div class="seg" data-key="thHandle"><button data-v="kolwa" class="on">كلوة</button><button data-v="handle">هاندل</button></div></div>
+  <div class="row"><span class="rl">سوفليه (عمق 6 سم)</span>
+    <div class="seg" data-key="thGusset"><button data-v="0" class="on">بدون</button><button data-v="1">بسوفليه</button></div></div>
+  <div class="row"><span class="rl">لون طباعة تاني<span class="rs">0.30 جنيه للشنطة</span></span>
+    <div class="seg" data-key="thExtraColor"><button data-v="0" class="on">لأ</button><button data-v="1">أيوه</button></div></div>
+  <div class="row"><span class="rl">ذهبي<span class="rs">0.35 جنيه للشنطة</span></span>
+    <div class="seg" data-key="thGold"><button data-v="0" class="on">لأ</button><button data-v="1">أيوه</button></div></div>
+  <label for="th-cliche">الأكلاشيه (جنيه)</label>
+  <input type="number" id="th-cliche" value="450" min="0" inputmode="numeric">
+  <div class="hint">بيبدأ من 450 وبيزيد حسب مساحة الطباعة.</div>
+  <label for="th-bagcolor">لون الشنطة</label>
+  <input type="text" id="th-bagcolor" value="أبيض">
+  <label for="th-printcolor">لون الطباعة</label>
+  <input type="text" id="th-printcolor" value="أسود">
+</section>
+
+<section class="card sec hide" id="sec-sticker">
+  <h2>استيكرات</h2>
+  <label for="st-mode">نوع الطلب</label>
+  <select id="st-mode">
+    <option value="base">بالألف — سعر أساسي</option>
+    <option value="offer">عرض على الألف</option>
+    <option value="bulk">عرض كمية كبيرة</option>
+    <option value="piece">مجموعة بالقطعة</option>
+  </select>
+  <div id="st-base">
+    <label for="st-size">المقاس (سعر الألف)</label>
+    <select id="st-size"></select>
+    <label for="st-qty">عدد الاستيكرات</label>
+    <input type="number" id="st-qty" value="1000" min="1" inputmode="numeric">
+    <div class="chips" id="st-qchips">
+      <button class="chip" data-q="500">500</button>
+      <button class="chip" data-q="1000">1000</button>
+      <button class="chip" data-q="2000">2000</button>
+      <button class="chip" data-q="5000">5000</button>
+    </div>
+    <div class="hint" id="st-hint"></div>
+  </div>
+  <div id="st-bulk-wrap" class="hide">
+    <label for="st-bulk">العرض</label>
+    <select id="st-bulk"></select>
+    <div class="row"><span class="rl">طبقة بلاستيك<span class="rs">بتفرق في سعر العرض</span></span>
+      <div class="seg" data-key="stPlastic"><button data-v="0" class="on">لأ</button><button data-v="1">أيوه</button></div></div>
+  </div>
+  <div id="st-piece-wrap" class="hide">
+    <label for="st-piece">المجموعة</label>
+    <select id="st-piece"></select>
+  </div>
+</section>
+
+<section class="card sec hide" id="sec-covers">
+  <h2>أغلفة مدرسية 2027</h2>
+  <label for="cv-weight">الوزن</label>
+  <select id="cv-weight">
+    <option value="250">250 جرام</option>
+    <option value="270">270 جرام</option>
+    <option value="300">300 جرام</option>
+  </select>
+  <label>النوع</label>
+  <div class="seg" data-key="cvType" style="display:flex">
+    <button data-v="celofan" class="on">سلوفان</button><button data-v="youfi">يوفي</button>
+  </div>
+  <label for="cv-qty">الكمية (غلاف)</label>
+  <input type="number" id="cv-qty" value="500" min="1" inputmode="numeric">
+  <div class="chips" id="cv-qchips">
+    <button class="chip" data-q="500">500</button>
+    <button class="chip" data-q="1000">1000</button>
+  </div>
+  <div class="hint">من الكتالوج: توصيل خلال 5 أيام، ويتم دفع نصف المبلغ عربون. الأسعار مسجلة لـ500 و1000 غلاف.</div>
+</section>
+
+<section class="card">
+  <h2>الشحن والعربون</h2>
+  <label for="ship">طريقة الشحن</label>
+  <select id="ship"></select>
+  <div class="hint" id="ship-hint"></div>
+  <label for="deposit">العربون (%)</label>
+  <input type="number" id="deposit" value="50" min="0" max="100" inputmode="numeric">
+  <div class="hint">العربون مرن — أي مبلغ بداية مقبول، والباقي عند الاستلام. الشحن دايمًا برة الإجمالي.</div>
+</section>
+
+<div id="result"></div>
+
+<div class="foot">الأسعار من جدول المصنع وقواعد العميل · أي بند مكتوب جنبه «محتاج تأكيد» ما تبعتهوش للعميل قبل ما تتأكد منه</div>
+</div>
+<script>
+/*==CORE==*/
+/* ============================================================
+   بيانات الأسعار — كل رقم هنا من جدول المصنع أو من كلام العميل
+   عدّل الأرقام من المكان ده بس، والباقي بيحسب لوحده.
+   ============================================================ */
+var DATA = {
+  printed: {
+    sizes: ["16×22","20×25","25×30","30×30","30×35","30×40","35×40","40×40","40×45","40×50","50×50"],
+    /* [شريحة 100، شريحة 500، شريحة 1000] — طباعة وش واحد لون واحد */
+    table: {
+      "16×22":[2.60,2.60,2.55],
+      "20×25":[3.05,3.00,2.95],
+      "25×30":[3.65,3.60,3.55],
+      "30×30":[3.85,3.80,3.75],
+      "30×35":[3.95,3.90,3.85],
+      "30×40":[4.45,4.40,4.35],
+      "35×40":[4.95,4.90,4.85],
+      "40×40":[5.15,5.10,5.05],
+      "40×45":[5.85,5.80,5.75],
+      "40×50":[6.05,6.00,5.95],
+      "50×50":[6.85,6.80,6.75]
+    },
+    minQty: 100,          /* أقل كمية لكل مقاس */
+    minQtyPure: 1000,     /* بيور باج */
+    twoSides: 0.70,       /* وش وضهر */
+    gold: 0.50,           /* طباعة ذهبي للشنطة */
+    extraColorUnder1000: 0,    /* لون تاني أقل من 1000: مش بيزيد */
+    extraColorOver1000: 0.20,  /* لون تاني من 1000 */
+    extHandleOver1000: 0.25,   /* يد خارجية من 1000 */
+    clicheSilk: 50,       /* اكلاشيه سلك سكرين لكل مقاس */
+    flexoSmall: 400,      /* اكلاشيه فليكسو مقاسات صغيرة */
+    flexoLarge: 700,      /* اكلاشيه فليكسو مقاسات كبيرة */
+    flexoSmallSizes: ["16×22","20×25","25×30","30×30","30×35"],
+    customerBagsPerBag: 1.00, /* طباعة على شنط العميل */
+    customerBagsCliche: 50
+  },
+  plain: {
+    rateSmall: 133, rateLarge: 133,   /* جنيه للكيلو — 133 لكل المقاسات (تعديل كارما 17/12، كان 130 للكبير) */
+    smallSizes: ["16×22","20×25","25×30"],
+    minKg: 30,
+    countDiscount: 0.50,              /* خصم السادة بالعدد */
+    minQty: 100
+  },
+  cake: {
+    sizes: ["25×25","30×30","35×35","40×40","45×45"],
+    known: {"30×30": 5.50},           /* المسجل بس */
+    minQty: 1000,
+    extraColor: 0.20,
+    clicheCake: 450,
+    clicheBox: 700
+  },
+  notebook: {
+    minQty: 2, priceUnder5: 45, priceFrom5: 35,
+    numberedMinQty: 10, numberedPrice: 45
+  },
+  cards: {
+    minQty: 100,
+    types: {
+      "يوفي وش فقط": { per100: 270, note: "100 كارت بـ270" },
+      "يوفي وش وضهر": { per100: 370, note: "100 كارت بـ370" },
+      "مط وش فقط (+طبقة بلاستيك)": { per100: 320, note: "100 كارت بـ320" },
+      "مط وش وضهر (+طبقة بلاستيك)": { per100: 420, note: "100 كارت بـ420" }
+    },
+    punching: 100,
+    leadDays: 5
+  },
+  covers: {
+    weights: [250, 270, 300],
+    table: {
+      250: { 500: { celofan: 3350, youfi: 3000 }, 1000: { celofan: 4750, youfi: 4300 } },
+      270: { 500: { celofan: 3550, youfi: 3100 }, 1000: { celofan: 4900, youfi: 4650 } },
+      300: { 500: { celofan: 3900, youfi: 3300 }, 1000: { celofan: 5100, youfi: 4750 } }
+    },
+    leadDays: 5
+  },
+  thousands: {
+    minQty: 1000,
+    extraColor: 0.30,
+    gold: 0.35,
+    clicheFrom: 450,
+    /* كارت 16/12 — الأرقام بعد الزيادة. لكل مقاس: [بسوفليه، بدون سوفليه] */
+    kolwa: {
+      "16×22":[2.06,2.00], "20×25":[2.27,2.19], "20×30":[2.56,2.48], "25×25":[2.56,2.48],
+      "25×30":[2.60,2.52], "25×35":[3.04,2.93], "30×30":[3.04,2.93], "30×35":[3.52,3.39],
+      "25×40":[3.52,3.39], "30×40":[3.89,3.75], "35×35":[3.89,3.75], "35×40":[4.26,4.09],
+      "40×40":[4.59,4.40], "35×45":[4.59,4.40], "40×45":[5.15,4.94], "40×50":[5.63,5.40],
+      "45×45":[5.63,5.40], "45×50":[5.95,5.70], "50×50":[6.46,6.18], "50×55":[6.89,6.58],
+      "55×55":[7.48,7.16], "55×60":[8.01,7.66]
+    },
+    handle: {
+      "30×30":[3.30,3.17], "30×35":[3.81,3.66], "35×35":[4.16,4.02], "30×40":[4.16,4.02],
+      "35×40":[4.49,4.32], "45×30":[4.49,4.32], "40×40":[4.89,4.69], "45×35":[4.89,4.69],
+      "45×40":[5.36,5.14], "45×45":[5.80,5.57], "50×40":[5.80,5.57], "45×50":[6.11,5.86],
+      "50×50":[6.61,6.32], "50×55":[7.01,6.71], "55×55":[7.57,7.24], "55×60":[8.06,7.71]
+    }
+  },
+  stickers: {
+    /* كل الأسعار لكل 1000 استيكر — من كتالوج مون فاميلي */
+    base: { "2×2":200, "3×3":295, "4×4":400, "5×5":525 },
+    offer: { "4×4":200, "5×5":240, "6×6":280, "7×7":350, "8×8":450, "9×9":570, "10×10":720 },
+    bulk: [
+      { id:"b6000", label:"6000 استيكر 5×5 دايري", size:"5×5 دايري", qty:6000, plain:1700, plastic:1900 },
+      { id:"b4000", label:"4000 استيكر 7×7", size:"7×7", qty:4000, plain:1750, plastic:2000 }
+    ],
+    piece: [
+      { size:"2×2", count:247, price:90 }, { size:"2.5×2.5", count:167, price:90 },
+      { size:"3×3", count:115, price:90 }, { size:"4×4", count:70, price:70 },
+      { size:"5×5", count:40, price:70 }, { size:"6×6", count:30, price:70 },
+      { size:"7×7", count:24, price:70 }
+    ],
+    leadDays: 5
+  },
+  shipping: [
+    { id:"door",   label:"شركة شحن للباب — وجه بحري", text:"في حدود 100 جنيه", hint:"الشحن بيتحدد على الوزن والمحافظة. مش داخل الإجمالي." },
+    { id:"sa3id",  label:"شركة شحن للباب — صعيد",     text:"في حدود 120 جنيه", hint:"رحلة الصعيد أغلى. مش داخل الإجمالي." },
+    { id:"cairo",  label:"القاهرة / الجيزة",           text:"في حدود 80 لـ100 جنيه حسب الوزن", hint:"مش داخل الإجمالي." },
+    { id:"car",    label:"موقف / عربية",               text:"مندوب 30 جنيه (قريب) أو 50 (القاهرة/إسكندرية/الإسماعيلية) + العميل بيدفع للسواق", hint:"الشحن مش داخل الإجمالي." },
+    { id:"fetter", label:"فايتر",                      text:"120 لـ170 جنيه · دفع كامل قبل الشحن · حوالي 48 ساعة", hint:"مش داخل الإجمالي." },
+    { id:"none",   label:"من غير شحن (استلام من المصنع)", text:"مفيش شحن", hint:"" }
+  ]
+};
+
+function r2(n){ return Math.round((n + Number.EPSILON) * 100) / 100; }
+function money(n){
+  var v = r2(n);
+  var s = (Math.round(v*100)%100 === 0) ? String(Math.round(v)) : v.toFixed(2);
+  return s;
+}
+function ltr(x){ return "\u2066" + x + "\u2069"; }
+function fmtSizes(t){ return String(t).replace(/(\d+)\s*×\s*(\d+)/g, function(m,a,b){ return "\u2066" + a + "×" + b + "\u2069"; }); }
+function money2(n){ return (Math.round((n + Number.EPSILON) * 100) / 100).toFixed(2); }
+function tierIndex(qty){ return qty >= 1000 ? 2 : (qty >= 500 ? 1 : 0); }
+function tierLabel(i){ return i === 2 ? "شريحة 1000" : (i === 1 ? "شريحة 500" : "شريحة 100"); }
+function sizeIsSmall(size){ return DATA.printed.flexoSmallSizes.indexOf(size) !== -1; }
+
+/* ============================================================
+   الحساب
+   ============================================================ */
+function computeQuote(s){
+  var out = { ok:false, error:"", lines:[], total:0, flags:[], notes:[], unit:0, qty:0, cliche:0, depositPct:0 };
+
+  if (s.type === "printed"){
+    var size = s.size, qty = Math.floor(s.qty || 0);
+    var minQty = (s.brand === "pure") ? DATA.printed.minQtyPure : DATA.printed.minQty;
+    if (!DATA.printed.table[size]) { out.error = "اختار المقاس الأول."; return out; }
+    if (!qty || qty < 1) { out.error = "اكتب الكمية."; return out; }
+    if (qty < minQty){
+      out.error = "أقل كمية " + minQty + " شنطة" + (s.brand === "pure" ? " لبيور باج" : "") + " — الكمية اللي كتبتها " + qty + ".";
+      return out;
+    }
+    var tier = tierIndex(qty);
+    var base = DATA.printed.table[size][tier];
+    var unit = base, addons = 0;
+
+    if (s.customerBags){
+      base = DATA.printed.customerBagsPerBag;
+      unit = base;
+      out.notes.push("الشنط من العميل — الحساب على الطباعة بس (1 جنيه للشنطة).");
+      out.flags.push("سعر الطباعة على شنط العميل: 1 جنيه للشنطة + اكلاشيه 50. اتأكد إن ده لسه سعر النهاردة.");
+    } else {
+      out.lines.push({ label:"سعر الشنطة " + size, detail:"الكمية " + qty + " — سعر " + tierLabel(tier) + " · وش واحد لون واحد", amount:base*qty, unit:base });
+    }
+
+    if (s.twoSides){ addons += DATA.printed.twoSides;
+      out.lines.push({ label:"وش وضهر", detail:ltr("+0.70 × " + qty), amount: DATA.printed.twoSides*qty, unit: DATA.printed.twoSides }); }
+    if (s.gold){ addons += DATA.printed.gold;
+      out.lines.push({ label:"طباعة ذهبي", detail:ltr("+0.50 × " + qty), amount: DATA.printed.gold*qty, unit: DATA.printed.gold }); }
+    if (s.extraColor){
+      if (qty >= 1000){
+        addons += DATA.printed.extraColorOver1000;
+        out.lines.push({ label:"لون طباعة تاني", detail:ltr("+0.20 × " + qty) + " (من 1000)", amount: DATA.printed.extraColorOver1000*qty, unit: DATA.printed.extraColorOver1000 });
+        out.flags.push("زيادة اللون التاني من 1000 (+0.20) جاية من ورقة أسعار قديمة شوية — محتاج تأكيد.");
+      } else {
+        out.notes.push("لون تاني أقل من 1000: مش بيزيد حاجة.");
+      }
+    }
+    if (s.extHandle){
+      if (qty >= 1000){
+        addons += DATA.printed.extHandleOver1000;
+        out.lines.push({ label:"يد خارجية", detail:ltr("+0.25 × " + qty), amount: DATA.printed.extHandleOver1000*qty, unit: DATA.printed.extHandleOver1000 });
+        out.flags.push("زيادة اليد الخارجية (+0.25) من ورقة أسعار قديمة شوية — محتاج تأكيد.");
+      } else {
+        out.notes.push("اليد الخارجية أقل من 1000 مش متاحة غير في 3 أصناف من المخزون (30×30 أزرق، 40×45 أصفر، 40×45 موف) وبسعر الجدول.");
+      }
+    }
+
+    var cliche = 0, clicheDetail = "";
+    if (s.clicheMode === "silk"){
+      cliche = (s.customerBags ? DATA.printed.customerBagsCliche : DATA.printed.clicheSilk) * (s.clicheSizes || 1);
+      clicheDetail = ltr((s.clicheSizes || 1) + " × " + (s.customerBags ? DATA.printed.customerBagsCliche : DATA.printed.clicheSilk)) + " · مرة واحدة";
+    } else if (s.clicheMode === "flexo"){
+      var f = sizeIsSmall(size) ? DATA.printed.flexoSmall : DATA.printed.flexoLarge;
+      cliche = f * (s.clicheSizes || 1);
+      clicheDetail = "فليكسو · " + ltr((s.clicheSizes || 1) + " × " + f) + " · وش واحد لون واحد";
+      out.flags.push("سعر الفليكسو (400 للمقاسات الصغيرة / 700 للكبيرة) من كلام شفهي — محتاج تأكيد.");
+    }
+    if (cliche > 0){
+      out.lines.push({ label:"اكلاشيه", detail: clicheDetail, amount: cliche, unit: cliche });
+    } else if (s.clicheMode === "none"){
+      out.notes.push("الأكلاشيه مدفوع قبل كده — مش بيتحسب تاني.");
+    }
+    if (s.brand === "pure"){
+      out.error = "بيور باج من 1000 قطعة وطالع — احسبها من قسم «ألوفات 1000+» (جدول بيور باج من كارت 16/12).";
+      return out;
+    }
+    var M = [];
+    if (s.customerBags) M.push("الطباعة على شنطك: " + money2(DATA.printed.customerBagsPerBag) + " جنيه للشنطة");
+    else M.push("سعر الشنطة: " + money2(base) + " جنيه");
+    if (s.twoSides) M.push("وش وضهر: " + ltr("+" + money2(DATA.printed.twoSides)) + " جنيه للشنطة");
+    if (s.gold) M.push("الطباعة الذهبي: " + ltr("+" + money2(DATA.printed.gold)) + " جنيه للشنطة");
+    if (s.extraColor && qty >= 1000) M.push("لون طباعة تاني: " + ltr("+" + money2(DATA.printed.extraColorOver1000)) + " جنيه للشنطة");
+    if (s.extHandle && qty >= 1000) M.push("يد خارجية: " + ltr("+" + money2(DATA.printed.extHandleOver1000)) + " جنيه للشنطة");
+    if (cliche > 0) M.push("الأكلاشيه: " + money(cliche) + " جنيه (مرة واحدة)");
+    out.msg = M;
+    out.unit = unit + addons;
+    out.qty = qty;
+    out.cliche = cliche;
+    out.total = r2(out.unit * qty + cliche);
+    out.ok = true;
+    return out;
+  }
+
+  if (s.type === "plain"){
+    var sz = s.size;
+    if (s.plainMode === "kilo"){
+      var kg = Number(s.kg || 0);
+      if (!kg || kg < DATA.plain.minKg){ out.error = "أقل كمية سادة بالكيلو " + DATA.plain.minKg + " كيلو."; return out; }
+      var rate = (DATA.plain.smallSizes.indexOf(sz) !== -1) ? DATA.plain.rateSmall : DATA.plain.rateLarge;
+      out.lines.push({ label:"شنط سادة بالكيلو", detail: ltr(kg + " × " + rate) + " جنيه", amount: r2(kg*rate), unit: rate });
+      out.msg = ["سعر الكيلو: " + rate + " جنيه", "الوزن: " + kg + " كيلو"];
+      out.unit = rate; out.qty = kg;
+      out.total = r2(kg*rate);
+      out.ok = true;
+      out.notes.push("سعر الكيلو 133 جنيه لكل المقاسات (تعديل كارما 17/12 — كان 130 للكبير). لو العميل بيسأل بالشنطة، محتاج وزن الشنطة الواحدة.");
+      return out;
+    }
+    var q2 = Math.floor(s.qty || 0);
+    if (!DATA.printed.table[sz]){ out.error = "اختار المقاس الأول."; return out; }
+    if (!q2 || q2 < DATA.plain.minQty){ out.error = "أقل كمية سادة بالعدد " + DATA.plain.minQty + " شنطة."; return out; }
+    var t2 = tierIndex(q2);
+    var u2 = r2(DATA.printed.table[sz][t2] - DATA.plain.countDiscount);
+    out.lines.push({ label:"شنط سادة " + sz, detail: "الكمية " + q2 + " — سعر " + tierLabel(t2) + " ناقص 0.50 · " + ltr(u2 + " × " + q2), amount: r2(u2*q2), unit: u2 });
+    out.msg = ["سعر الشنطة السادة: " + money2(u2) + " جنيه"];
+    out.unit = u2; out.qty = q2;
+    out.total = r2(u2*q2);
+    out.ok = true;
+    return out;
+  }
+
+  if (s.type === "cake"){
+    var cq = Math.floor(s.qty || 0);
+    if (!cq || cq < DATA.cake.minQty){ out.error = "أقل كمية للتورتة والبوكس " + DATA.cake.minQty + " قطعة."; return out; }
+    var cp = Number(s.cakePrice);
+    if (!cp || cp <= 0){ out.error = "اكتب سعر الشنطة من ورقة أسعار التورتة."; return out; }
+    var cu = cp;
+    out.lines.push({ label:"شنطة " + s.size, detail: ltr(money(cp) + " × " + cq), amount: r2(cp*cq), unit: cp });
+    if (s.cakeExtraColor){
+      cu = r2(cu + DATA.cake.extraColor);
+      out.lines.push({ label:"لون طباعة تاني", detail:ltr("+0.20 × " + cq), amount: r2(DATA.cake.extraColor*cq), unit: DATA.cake.extraColor });
+    }
+    var cc = 0;
+    if (s.cakeCliche === "cake"){ cc = DATA.cake.clicheCake; out.lines.push({ label:"اكلاشيه تورتة", detail:"450 · وش واحد لون واحد · لكل تصميم لكل 1000", amount: cc, unit: cc }); }
+    if (s.cakeCliche === "box"){ cc = DATA.cake.clicheBox; out.lines.push({ label:"اكلاشيه بوكس", detail:"700 · وش واحد لون واحد", amount: cc, unit: cc }); }
+    if (s.cakeCliche === "none"){ out.notes.push("الأكلاشيه مدفوع قبل كده."); }
+    var MC = ["سعر الشنطة: " + money2(cp) + " جنيه"];
+    if (s.cakeExtraColor) MC.push("لون طباعة تاني: " + ltr("+" + money2(DATA.cake.extraColor)) + " جنيه للشنطة");
+    if (cc > 0) MC.push("الأكلاشيه: " + money(cc) + " جنيه (مرة واحدة)");
+    out.msg = MC;
+    out.unit = cu; out.qty = cq; out.cliche = cc;
+    out.total = r2(cu*cq + cc);
+    out.ok = true;
+    out.flags.push("أسعار التورتة والبوكس لكل مقاس مش مسجلة عندي كاملة. المسجل: 30×30 = 5.50 لون واحد. السعر اللي كتبته هو اللي اتحسب — راجعه على ورقة الأسعار.");
+    return out;
+  }
+
+  if (s.type === "notebook"){
+    var n = Math.floor(s.qty || 0);
+    if (!n || n < DATA.notebook.minQty){ out.error = "دفتر واحد مش مسموح — أقل كمية " + DATA.notebook.minQty + " دفاتر."; return out; }
+    var nu;
+    if (s.numbered){
+      if (n < DATA.notebook.numberedMinQty){ out.error = "الترقيم من " + DATA.notebook.numberedMinQty + " دفاتر وطالع."; return out; }
+      nu = DATA.notebook.numberedPrice;
+      out.lines.push({ label:"دفاتر مترقمة", detail: ltr(n + " × " + nu) + " جنيه", amount: r2(nu*n), unit: nu });
+      out.notes.push("المترقم 45 للدفتر حتى لو الكمية كبيرة (أقل كمية 10).");
+    } else {
+      nu = (n >= 5) ? DATA.notebook.priceFrom5 : DATA.notebook.priceUnder5;
+      out.lines.push({ label:"دفاتر", detail: ltr(n + " × " + nu) + (n >= 5 ? " · من 5 دفاتر" : " · من 2 لـ4 دفاتر"), amount: r2(nu*n), unit: nu });
+    }
+    var MN = ["سعر الدفتر: " + nu + " جنيه"];
+    if (s.numbered) MN.push("الترقيم: " + n + " دفتر مترقم");
+    out.msg = MN;
+    out.unit = nu; out.qty = n;
+    out.total = r2(nu*n);
+    out.ok = true;
+    out.flags.push("سعر الدفتر جاي من كلامك النهاردة (35 من 5 دفاتر · 45 لأقل من كده · الترقيم من 10 بـ45). مش مسجل عندي إن كان شامل طباعة اسم أو لوجو على الغلاف.");
+    return out;
+  }
+
+  if (s.type === "cards"){
+    var k = Math.floor(s.qty || 0);
+    var t = DATA.cards.types[s.cardType];
+    if (!t){ out.error = "اختار نوع الكروت."; return out; }
+    if (!k || k < DATA.cards.minQty){ out.error = "أقل كمية كروت " + DATA.cards.minQty + " كارت."; return out; }
+    var ku = r2(t.per100 / 100);
+    out.lines.push({ label:"كروت · " + s.cardType, detail: ltr(k + " × " + ku) + " (" + t.note + ")", amount: r2(ku*k), unit: ku });
+    if (s.punching){
+      out.lines.push({ label:"تخريم", detail:"+100 جنيه", amount: DATA.cards.punching, unit: DATA.cards.punching });
+    }
+    var MK = ["سعر الكارت: " + money2(ku) + " جنيه (" + t.note + ")"];
+    if (s.punching) MK.push("التخريم: 100 جنيه");
+    out.msg = MK;
+    out.unit = ku; out.qty = k;
+    out.total = r2(ku*k + (s.punching ? DATA.cards.punching : 0));
+    out.ok = true;
+    if (s.punching) out.flags.push("سعر التخريم (100 جنيه) مسجل على أوردر كروت 1000 كارت — محتاج تأكيد إنه 100 جنيه ثابت لأي كمية.");
+    if (s.cardType.indexOf("شخصية") === 0) out.flags.push("كروت شخصية 100 كارت = 100 جنيه — السعر ده مسجل من ديسمبر، راجعه لو الأسعار اتغيرت.");
+    return out;
+  }
+
+  if (s.type === "thousands"){
+    var tq = Math.floor(s.qty || 0);
+    if (!tq || tq < DATA.thousands.minQty){ out.error = "أقل كمية في جدول الألوفات " + DATA.thousands.minQty + " قطعة."; return out; }
+    var ttab = (s.thHandle === "handle" ? DATA.thousands.handle : DATA.thousands.kolwa)[s.size];
+    if (!ttab){ out.error = "المقاس ده مش في جدول " + (s.thHandle === "handle" ? "الهاندل" : "الكلوة") + "."; return out; }
+    var tblPrice = ttab[s.thGusset ? 0 : 1];
+    var tb = Number(s.thPrice) > 0 ? Number(s.thPrice) : tblPrice;
+    if (Math.abs(tb - tblPrice) > 0.001){
+      out.flags.push("السعر اللي كتبته (" + money2(tb) + ") مختلف عن الكارت (" + money2(tblPrice) + ") — اتحسب باللي كتبته.");
+    }
+    var tu = tb, tadd = 0;
+    out.lines.push({ label:"شنطة " + s.size, detail: ltr(money(tb) + " × " + tq) + " · " + (s.thHandle === "handle" ? "هاندل" : "كلوة") + (s.thGusset ? " · بسوفليه" : " · بدون سوفليه"), amount: r2(tb*tq), unit: tb });
+    if (s.thExtraColor){ tadd += DATA.thousands.extraColor;
+      out.lines.push({ label:"لون طباعة تاني", detail: ltr("+0.30 × " + tq), amount: r2(DATA.thousands.extraColor*tq), unit: DATA.thousands.extraColor }); }
+    if (s.thGold){ tadd += DATA.thousands.gold;
+      out.lines.push({ label:"ذهبي", detail: ltr("+0.35 × " + tq), amount: r2(DATA.thousands.gold*tq), unit: DATA.thousands.gold }); }
+    var tcl = Number(s.thCliche || 0);
+    if (tcl > 0) out.lines.push({ label:"اكلاشيه", detail: ltr(money(tcl)) + " · بيزيد حسب مساحة الطباعة", amount: tcl, unit: tcl });
+    var MT = ["سعر الشنطة: " + money2(tb) + " جنيه"];
+    if (s.thExtraColor) MT.push("لون طباعة تاني: " + ltr("+0.30") + " جنيه للشنطة");
+    if (s.thGold) MT.push("الذهبي: " + ltr("+0.35") + " جنيه للشنطة");
+    if (tcl > 0) MT.push("الأكلاشيه: " + money(tcl) + " جنيه (مرة واحدة)");
+    out.msg = MT;
+    out.unit = tu + tadd; out.qty = tq; out.cliche = tcl;
+    out.total = r2((tu + tadd)*tq + tcl);
+    out.ok = true;
+    out.notes.push("السعر من كارت أسعار 16/12 (الزيادة محسوبة جوه) · أقل كمية 1000 قطعة · طباعة لون واحد وش واحد · الأكلاشيه من 450 ويزيد حسب مساحة الطباعة.");
+    if (s.brand === "pure") out.notes.push("كارت بيور باج بنفس أرقام كارما — مطابق.");
+    return out;
+  }
+
+  if (s.type === "sticker"){
+    if (s.stMode === "bulk"){
+      var bk = null;
+      for (var bi=0;bi<DATA.stickers.bulk.length;bi++) if (DATA.stickers.bulk[bi].id === s.stBulk) bk = DATA.stickers.bulk[bi];
+      if (!bk) bk = DATA.stickers.bulk[0];
+      var bprice = s.stPlastic ? bk.plastic : bk.plain;
+      out.lines.push({ label: bk.label, detail: s.stPlastic ? "مع طبقة بلاستيك" : "بدون طبقة بلاستيك", amount: bprice, unit: bprice });
+      out.msg = ["الكمية: " + bk.qty + " استيكر", "المقاس: " + fmtSizes(bk.size), s.stPlastic ? "مع طبقة بلاستيك" : "بدون طبقة بلاستيك"];
+      out.unit = bprice; out.qty = bk.qty;
+      out.total = bprice;
+      out.ok = true;
+      out.notes.push("سعر العرض ثابت للكمية دي — مش بيتحسب بالنسبة.");
+      return out;
+    }
+    if (s.stMode === "piece"){
+      var pc = null;
+      for (var pi=0;pi<DATA.stickers.piece.length;pi++) if (DATA.stickers.piece[pi].size === s.stSize) pc = DATA.stickers.piece[pi];
+      if (!pc) pc = DATA.stickers.piece[0];
+      out.lines.push({ label: "استيكر " + pc.size, detail: pc.count + " قطعة في المجموعة", amount: pc.price, unit: pc.price });
+      out.msg = ["المقاس: " + fmtSizes(pc.size), "عدد القطع: " + pc.count];
+      out.unit = pc.price; out.qty = pc.count;
+      out.total = pc.price;
+      out.ok = true;
+      out.notes.push("عروض القطعة سعرها ثابت للمجموعة بالعدد المكتوب.");
+      return out;
+    }
+    var sTab = (s.stMode === "offer") ? DATA.stickers.offer : DATA.stickers.base;
+    var sUnit = sTab[s.stSize];
+    if (!sUnit){ out.error = "اختار مقاس من القايمة."; return out; }
+    var sq = Math.floor(s.qty || 0);
+    if (!sq || sq < 1){ out.error = "اكتب عدد الاستيكرات."; return out; }
+    var stot = r2(sq / 1000 * sUnit);
+    out.lines.push({ label: "استيكرات " + s.stSize, detail: ltr(money(sUnit) + " جنيه للألف × " + sq + " ÷ 1000"), amount: stot, unit: r2(sUnit/1000) });
+    out.msg = ["سعر الألف: " + money(sUnit) + " جنيه", "المقاس: " + fmtSizes(s.stSize)];
+    out.unit = r2(sUnit/1000); out.qty = sq;
+    out.total = stot;
+    out.ok = true;
+    if (s.stMode === "base"){
+      out.notes.push("فيه عرض على الألف: 4×4 = 200 · 5×5 = 240 · 6×6 = 280 · 7×7 = 350 · 8×8 = 450 · 9×9 = 570 · 10×10 = 720 — العرض للمربع والمستطيل بس.");
+    } else {
+      out.notes.push("العرض على الاستيكرات المربع والمستطيل بس.");
+    }
+    return out;
+  }
+
+  if (s.type === "covers"){
+    var w = Number(s.cvWeight || 250), cq2 = Number(s.cvQty || 0), ct = (s.cvType === "youfi") ? "youfi" : "celofan";
+    var row = DATA.covers.table[w];
+    if (!row){ out.error = "اختار الوزن."; return out; }
+    var cprice = row[cq2] ? row[cq2][ct] : null;
+    if (!cprice){ out.error = "الأسعار مسجلة لـ500 و1000 غلاف بس — أي كمية تانية محتاجة تسعير من المصنع."; return out; }
+    var tname = (ct === "youfi") ? "يوفي" : "سلوفان";
+    out.lines.push({ label: "أغلفة " + w + " جرام · " + tname, detail: cq2 + " غلاف", amount: cprice, unit: cprice });
+    out.msg = [];
+    out.unit = cprice; out.qty = cq2;
+    out.total = cprice;
+    out.ok = true;
+    out.notes.push("من الكتالوج: توصيل خلال 5 أيام، ويتم دفع نصف المبلغ عربون.");
+    return out;
+  }
+
+  out.error = "اختار نوع الأوردر.";
+  return out;
+}
+
+/* ============================================================
+   رسالة العرض للعميل
+   ============================================================ */
+function shipText(s){
+  for (var i=0;i<DATA.shipping.length;i++){ if (DATA.shipping[i].id === s.ship) return DATA.shipping[i].text; }
+  return "بيتحدد حسب المحافظة";
+}
+function buildMessage(s, q){
+  if (!q.ok) return "";
+  var L = [];
+  L.push("أهلاً يا فندم،");
+  L.push("ده عرض سعر أوردرك:");
+  L.push("");
+  if (s.type === "printed" || s.type === "cake"){
+    L.push("المقاس: " + fmtSizes(s.size));
+    L.push("الكمية: " + q.qty + (s.type === "cake" ? " قطعة" : " شنطة"));
+    if (s.bagColor) L.push("لون الشنطة: " + s.bagColor);
+    var pr = [];
+    if (s.printColor) pr.push(s.printColor);
+    if (s.type === "printed" && s.gold && (s.printColor || "").indexOf("ذهب") === -1) pr.push("ذهبي");
+    pr.push(s.twoSides ? "وش وضهر" : "وش واحد");
+    if (s.extraColor || s.cakeExtraColor) pr.push("لونين");
+    L.push("الطباعة: " + pr.join(" · "));
+  }
+  if (s.type === "plain"){
+    L.push("المقاس: " + fmtSizes(s.size));
+    L.push(s.plainMode === "kilo" ? ("الكمية: " + s.kg + " كيلو سادة") : ("الكمية: " + q.qty + " شنطة سادة"));
+  }
+  if (s.type === "notebook"){
+    L.push("المقاس: " + fmtSizes("20×25"));
+    L.push("الكمية: " + q.qty + " دفتر");
+    L.push("الترقيم: " + (s.numbered ? "أيوه" : "لأ"));
+  }
+  if (s.type === "thousands"){
+    L.push("المقاس: " + fmtSizes(s.size));
+    L.push("الكمية: " + q.qty + " قطعة");
+    L.push("اليد: " + (s.thHandle === "handle" ? "هاندل" : "كلوة") + (s.thGusset ? " · بسوفليه" : ""));
+    if (s.bagColor) L.push("لون الشنطة: " + s.bagColor);
+    if (s.printColor) L.push("الطباعة: " + s.printColor + " · لون واحد وش واحد");
+  }
+  if (s.type === "sticker"){
+    if (s.stMode === "bulk" || s.stMode === "piece"){ /* السطور نفسها فيها المقاس والعدد */ }
+    else {
+      L.push("الاستيكرات: " + fmtSizes(s.stSize));
+      L.push("الكمية: " + q.qty + " استيكر");
+    }
+  }
+  if (s.type === "covers"){
+    L.push("أغلفة مدرسية " + s.cvWeight + " جرام · " + ((s.cvType === "youfi") ? "يوفي" : "سلوفان"));
+    L.push("الكمية: " + q.qty + " غلاف");
+  }
+  if (s.type === "cards"){
+    L.push("الكروت: " + s.cardType);
+    L.push("الكمية: " + q.qty + " كارت");
+  }
+  L.push("");
+  if (q.msg) for (var i=0;i<q.msg.length;i++) L.push(q.msg[i]);
+  L.push("");
+  L.push("الإجمالي: " + money(q.total) + " جنيه");
+  L.push("+ الشحن (" + shipText(s) + ") — بيتحدد على المحافظة والوزن، ومش داخل الإجمالي.");
+  var pct = Number(s.depositPct || 0);
+  if (pct > 0){
+    var dep = r2(q.total * pct / 100);
+    L.push("");
+    L.push("العربون: " + money(dep) + " جنيه، والباقي " + money(r2(q.total - dep)) + " جنيه عند الاستلام.");
+  }
+  var lead = (s.type === "sticker" || s.type === "cards" || s.type === "covers") ? 5 : 3;
+  L.push("مدة التنفيذ: " + lead + " أيام قبل الشحن.");
+  return L.join("\n");
+}
+/*==ENDCORE==*/
+</script>
+<style>
+.bottombar{position:fixed;inset-inline:0;bottom:0;background:#fff;border-top:2px solid var(--line);
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;z-index:20;
+  box-shadow:0 -6px 18px rgba(0,0,0,.08)}
+.bottombar .bl{font-size:14px;font-weight:800;color:var(--muted)}
+.bottombar .bv{font-size:26px;font-weight:800;color:var(--green2);direction:ltr;line-height:1.1}
+.bottombar button{margin:0;padding:13px 18px;font-size:16px;font-weight:800;border-radius:12px;border:none;
+  background:var(--green);color:#fff;font-family:inherit;cursor:pointer}
+.errbox{background:var(--warnbg);border:2px solid #e5b4b0;border-radius:13px;padding:14px;font-size:17px;
+  font-weight:800;color:var(--warn)}
+</style>
+<script>
+/* ============================================================
+   الواجهة
+   ============================================================ */
+var S = {
+  type:"printed", brand:"karma",
+  size:"30×40", qty:100, bagColor:"أبيض", printColor:"أسود",
+  twoSides:0, gold:0, extraColor:0, extHandle:0, customerBags:0,
+  clicheMode:"silk", clicheSizes:1,
+  plainMode:"kilo", plainSize:"30×30", kg:30, plainQty:100,
+  cakeSize:"30×30", cakeQty:1000, cakePrice:5.50, cakeExtraColor:0, cakeCliche:"cake",
+  nQty:5, numbered:0,
+  cardType:"يوفي وش فقط", cardQty:100, punching:0,
+  thSize:"30×40", thQty:1000, thPrice:0, thHandle:"kolwa", thGusset:0,
+  thExtraColor:0, thGold:0, thCliche:450, thBagColor:"أبيض", thPrintColor:"أسود",
+  stMode:"base", stSize:"4×4", stQty:1000, stBulk:"b6000", stPlastic:0, stPieceSize:"2×2",
+  cvWeight:"250", cvType:"celofan", cvQty:500,
+  ship:"door", depositPct:50
+};
+
+function $(id){ return document.getElementById(id); }
+function fill(sel, items, current){
+  sel.innerHTML = "";
+  for (var i=0;i<items.length;i++){
+    var o = document.createElement("option");
+    o.value = items[i]; o.textContent = fmtSizes(items[i]);
+    if (items[i] === current) o.selected = true;
+    sel.appendChild(o);
+  }
+}
+function thTable(){ return S.thHandle === "handle" ? DATA.thousands.handle : DATA.thousands.kolwa; }
+function thRefresh(keepSize){
+  var t = thTable(), sizes = Object.keys(t);
+  if (!keepSize || sizes.indexOf(S.thSize) === -1) S.thSize = (sizes.indexOf("30×40") !== -1) ? "30×40" : sizes[0];
+  fill($("th-size"), sizes, S.thSize);
+  var p = t[S.thSize][S.thGusset ? 0 : 1];
+  $("th-price").value = p;
+  S.thPrice = p;
+  $("th-hint").textContent = "السعر من الكارت: " + ltr(money2(p)) + " · " + (S.thGusset ? "بسوفليه" : "بدون سوفليه");
+}
+
+function stRefresh(){
+  $("st-mode").value = S.stMode;
+  var isBase = (S.stMode === "base"), isOffer = (S.stMode === "offer");
+  $("st-base").classList.toggle("hide", !(isBase || isOffer));
+  $("st-bulk-wrap").classList.toggle("hide", S.stMode !== "bulk");
+  $("st-piece-wrap").classList.toggle("hide", S.stMode !== "piece");
+  if (isBase || isOffer){
+    var tab = isOffer ? DATA.stickers.offer : DATA.stickers.base;
+    var sizes = Object.keys(tab);
+    if (sizes.indexOf(S.stSize) === -1) S.stSize = sizes[0];
+    fill($("st-size"), sizes, S.stSize);
+    $("st-hint").textContent = (isOffer ? "عرض: " : "سعر أساسي: ") + ltr(money(tab[S.stSize])) + " جنيه للألف";
+  }
+  if (S.stMode === "bulk"){
+    var sel = $("st-bulk"); sel.innerHTML = "";
+    for (var i=0;i<DATA.stickers.bulk.length;i++){
+      var b = DATA.stickers.bulk[i];
+      var o = document.createElement("option");
+      o.value = b.id; o.textContent = b.label + " · " + b.plain + " / " + b.plastic + " بطبقة";
+      if (b.id === S.stBulk) o.selected = true;
+      sel.appendChild(o);
+    }
+  }
+  if (S.stMode === "piece"){
+    var psel = $("st-piece"); psel.innerHTML = "";
+    for (var k=0;k<DATA.stickers.piece.length;k++){
+      var pc = DATA.stickers.piece[k];
+      var po = document.createElement("option");
+      po.value = pc.size; po.textContent = fmtSizes(pc.size) + " · " + pc.count + " قطعة · " + pc.price + " جنيه";
+      if (pc.size === S.stPieceSize) po.selected = true;
+      psel.appendChild(po);
+    }
+  }
+}
+
+function initSelects(){
+  fill($("p-size"), DATA.printed.sizes, S.size);
+  fill($("s-size"), DATA.printed.sizes, S.plainSize);
+  fill($("c-size"), DATA.cake.sizes, S.cakeSize);
+  var ct = []; for (var k in DATA.cards.types) ct.push(k);
+  fill($("k-type"), ct, S.cardType);
+  var sh = []; for (var j=0;j<DATA.shipping.length;j++) sh.push(DATA.shipping[j].label);
+  var ss = $("ship"); ss.innerHTML = "";
+  for (var m=0;m<DATA.shipping.length;m++){
+    var o = document.createElement("option");
+    o.value = DATA.shipping[m].id; o.textContent = DATA.shipping[m].label;
+    if (DATA.shipping[m].id === S.ship) o.selected = true;
+    ss.appendChild(o);
+  }
+}
+
+function readInputs(){
+  S.qty = Number($("p-qty").value || 0);
+  S.bagColor = $("p-bagcolor").value;
+  S.printColor = $("p-printcolor").value;
+  S.clicheSizes = Number($("p-clichesizes").value || 1);
+  S.kg = Number($("s-kg").value || 0);
+  S.plainQty = Number($("s-qty").value || 0);
+  S.cakeQty = Number($("c-qty").value || 0);
+  S.cakePrice = $("c-price").value === "" ? 0 : Number($("c-price").value);
+  S.cakeBagColor = $("c-bagcolor").value;
+  S.cakePrintColor = $("c-printcolor").value;
+  S.nQty = Number($("n-qty").value || 0);
+  S.cardQty = Number($("k-qty").value || 0);
+  if ($("k-type").value) S.cardType = $("k-type").value;
+  S.depositPct = Number($("deposit").value || 0);
+  S.thSize = $("th-size").value;
+  S.thQty = Number($("th-qty").value || 0);
+  S.thPrice = $("th-price").value === "" ? 0 : Number($("th-price").value);
+  S.thCliche = Number($("th-cliche").value || 0);
+  S.thBagColor = $("th-bagcolor").value;
+  S.thPrintColor = $("th-printcolor").value;
+  S.stSize = $("st-size").value;
+  S.stQty = Number($("st-qty").value || 0);
+  S.stMode = $("st-mode").value;
+  S.stBulk = $("st-bulk").value;
+  S.stPieceSize = $("st-piece").value;
+  S.cvWeight = $("cv-weight").value;
+  S.cvQty = Number($("cv-qty").value || 0);
+}
+
+function render(){
+  readInputs();
+  var st = {
+    type:S.type, brand:S.brand, size:S.size, qty:S.qty,
+    bagColor:S.bagColor, printColor:S.printColor,
+    twoSides:S.twoSides, gold:S.gold, extraColor:S.extraColor, extHandle:S.extHandle,
+    customerBags:S.customerBags, clicheMode:S.clicheMode, clicheSizes:S.clicheSizes,
+    plainMode:S.plainMode, kg:S.kg,
+    cakePrice:S.cakePrice, cakeExtraColor:S.cakeExtraColor, cakeCliche:S.cakeCliche,
+    numbered:S.numbered, cardType:S.cardType, punching:S.punching,
+    ship:S.ship, depositPct:S.depositPct
+  };
+  st.thPrice = S.thPrice; st.thHandle = S.thHandle; st.thGusset = S.thGusset;
+  st.thExtraColor = S.thExtraColor; st.thGold = S.thGold; st.thCliche = S.thCliche;
+  st.stMode = S.stMode; st.stBulk = S.stBulk; st.stPlastic = S.stPlastic;
+  st.cvWeight = S.cvWeight; st.cvType = S.cvType; st.cvQty = S.cvQty;
+  if (S.type === "thousands"){ st.size = S.thSize; st.qty = S.thQty; st.bagColor = S.thBagColor; st.printColor = S.thPrintColor; }
+  if (S.type === "sticker"){ st.size = S.stSize; st.stSize = (S.stMode === "piece") ? S.stPieceSize : S.stSize; st.qty = S.stQty; }
+  if (S.type === "covers"){ st.cvQty = S.cvQty; }
+  if (S.type === "plain") st.qty = (S.plainMode === "kilo") ? S.plainQty : S.plainQty;
+  if (S.type === "cake"){ st.bagColor = S.cakeBagColor; st.printColor = S.cakePrintColor; }
+  if (S.type === "notebook") st.qty = S.nQty;
+  if (S.type === "cards") st.qty = S.cardQty;
+  if (S.type === "plain") st.size = S.plainSize;
+  if (S.type === "cake") st.size = S.cakeSize;
+
+  var q = computeQuote(st);
+  var html = "";
+
+  if (!q.ok){
+    html += '<div class="card"><h2>الحساب</h2><div class="errbox">' + q.error + '</div></div>';
+    $("result").innerHTML = html;
+    updateBar(0, false);
+    return;
+  }
+
+  var pct = Number(S.depositPct || 0);
+  var dep = r2(q.total * pct / 100);
+
+  html += '<div class="card">';
+  html += '<div class="total"><div class="tl">الإجمالي (من غير الشحن)</div><div class="tv money">' + money(q.total) + '</div><div class="tu">جنيه</div></div>';
+  html += '<table class="lines">';
+  for (var i=0;i<q.lines.length;i++){
+    var ln = q.lines[i];
+    html += '<tr><td class="lbl">' + fmtSizes(ln.label) + '<span class="dt">' + fmtSizes(ln.detail) + '</span></td><td class="amt">' + money(ln.amount) + '</td></tr>';
+  }
+  html += '<tr class="sum"><td class="lbl">الإجمالي</td><td class="amt">' + money(q.total) + ' جنيه</td></tr>';
+  html += '</table>';
+  if (pct > 0){
+    html += '<div class="okbox">العربون ' + ltr(pct + '%') + ' = ' + money(dep) + ' جنيه · الباقي ' + money(r2(q.total - dep)) + ' جنيه عند الاستلام</div>';
+  }
+  var stxt = shipText(st);
+  html += '<div class="okbox">الشحن برة الإجمالي: ' + stxt + '</div>';
+  if (q.notes.length){
+    html += '<div class="okbox">' + fmtSizes(q.notes.join("<br>")) + '</div>';
+  }
+  if (q.flags.length){
+    html += '<div class="warnbox"><h3>محتاج تأكيد قبل ما تبعت للعميل</h3><ul>';
+    for (var f=0;f<q.flags.length;f++) html += '<li>' + fmtSizes(q.flags[f]) + '</li>';
+    html += '</ul></div>';
+  }
+  html += '</div>';
+
+  var msg = fmtSizes(buildMessage(st, q));
+  html += '<div class="card"><h2>رسالة العرض للعميل</h2>' +
+          '<textarea id="msg" readonly>' + msg.replace(/</g,"&lt;") + '</textarea>' +
+          '<button class="btn" id="copybtn">انسخ الرسالة</button>' +
+          '<button class="btn alt" id="copybtn2">انسخ الأرقام بس</button></div>';
+
+  $("result").innerHTML = html;
+  var ta = $("msg");
+  if (ta){ ta.style.height = "auto"; ta.style.height = (ta.scrollHeight + 10) + "px"; }
+  updateBar(q.total, true);
+
+  $("copybtn").addEventListener("click", function(){ copyText(msg, this); });
+  $("copybtn2").addEventListener("click", function(){
+    copyText("الإجمالي: " + money(q.total) + " جنيه + الشحن · العربون " + money(dep) + " · الباقي " + money(r2(q.total - dep)), this);
+  });
+}
+
+function updateBar(total, ok){
+  var bar = $("bbar");
+  if (!bar) return;
+  bar.querySelector(".bv").textContent = ok ? money(total) : "—";
+  bar.querySelector(".bl").textContent = ok ? "الإجمالي بالجنيه" : "استكمل البيانات";
+}
+
+function copyText(txt, btn){
+  var done = function(){ var o = btn.textContent; btn.textContent = "اتنسخت ✓"; setTimeout(function(){ btn.textContent = o; }, 1600); };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done, function(){ fallbackCopy(txt, done); });
+  } else { fallbackCopy(txt, done); }
+}
+function fallbackCopy(txt, done){
+  var ta = document.createElement("textarea");
+  ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); done(); } catch(e){ alert("اختار النص وانسخه بنفسك"); }
+  document.body.removeChild(ta);
+}
+
+/* الأحداث */
+document.getElementById("brandrow").addEventListener("click", function(e){
+  var b = e.target.closest(".brandbtn"); if (!b) return;
+  S.brand = b.getAttribute("data-brand");
+  var all = this.querySelectorAll(".brandbtn");
+  for (var i=0;i<all.length;i++) all[i].classList.toggle("on", all[i] === b);
+  thRefresh(true);
+  render();
+});
+
+document.getElementById("tabs").addEventListener("click", function(e){
+  var b = e.target.closest(".tab"); if (!b) return;
+  S.type = b.getAttribute("data-tab");
+  var all = this.querySelectorAll(".tab");
+  for (var i=0;i<all.length;i++) all[i].classList.toggle("on", all[i] === b);
+  var secs = document.querySelectorAll(".sec");
+  for (var j=0;j<secs.length;j++) secs[j].classList.add("hide");
+  var sec = document.getElementById("sec-" + S.type);
+  if (sec) sec.classList.remove("hide");
+  if (S.type === "plain"){ syncPlain(); }
+  if (S.type === "sticker"){ stRefresh(); }
+  render();
+});
+
+document.addEventListener("click", function(e){
+  var segBtn = e.target.closest(".seg[data-key] button");
+  if (segBtn){
+    var seg = segBtn.parentNode, key = seg.getAttribute("data-key"), v = segBtn.getAttribute("data-v");
+    var btns = seg.querySelectorAll("button");
+    for (var i=0;i<btns.length;i++) btns[i].classList.toggle("on", btns[i] === segBtn);
+    S[key] = (v === "0" || v === "1") ? Number(v) : v;
+    if (key === "plainMode") syncPlain();
+    if (key === "thHandle" || key === "thGusset") thRefresh(true);
+    render();
+    return;
+  }
+  var chip = e.target.closest(".chip[data-q]");
+  if (chip){
+    var q = chip.getAttribute("data-q"), host = chip.parentNode.id;
+    if (host === "p-qchips") $("p-qty").value = q;
+    if (host === "c-qchips") $("c-qty").value = q;
+    if (host === "n-qchips") $("n-qty").value = q;
+    if (host === "k-qchips") $("k-qty").value = q;
+    if (host === "th-qchips") $("th-qty").value = q;
+    if (host === "st-qchips") $("st-qty").value = q;
+    if (host === "cv-qchips") $("cv-qty").value = q;
+    render();
+  }
+});
+
+function syncPlain(){
+  if (S.plainMode === "kilo"){
+    $("plain-kilo").classList.remove("hide");
+    $("plain-count").classList.add("hide");
+    var small = DATA.plain.smallSizes.indexOf(S.plainSize) !== -1;
+    $("kilo-hint").textContent = "السعر: " + (small ? DATA.plain.rateSmall : DATA.plain.rateLarge) + " جنيه للكيلو · أقل كمية " + DATA.plain.minKg + " كيلو";
+  } else {
+    $("plain-kilo").classList.add("hide");
+    $("plain-count").classList.remove("hide");
+  }
+}
+
+$("p-size").addEventListener("change", function(){ S.size = this.value; render(); });
+$("s-size").addEventListener("change", function(){ S.plainSize = this.value; syncPlain(); render(); });
+$("c-size").addEventListener("change", function(){
+  S.cakeSize = this.value;
+  var kn = DATA.cake.known[this.value];
+  $("c-price").value = kn ? kn : "";
+  S.cakePrice = kn ? kn : 0;
+  $("cake-hint").textContent = kn ? "السعر المسجل للمقاس ده: " + kn + " جنيه (لون واحد)." : "مفيش سعر مسجل للمقاس ده — اكتبه من ورقة أسعار التورتة.";
+  render();
+});
+$("k-type").addEventListener("change", function(){ S.cardType = this.value; render(); });
+$("th-size").addEventListener("change", function(){
+  S.thSize = this.value;
+  var t = thTable();
+  var p = t[S.thSize][S.thGusset ? 0 : 1];
+  $("th-price").value = p; S.thPrice = p;
+  $("th-hint").textContent = "السعر من الكارت: " + ltr(money2(p)) + " · " + (S.thGusset ? "بسوفليه" : "بدون سوفليه");
+  render();
+});
+$("ship").addEventListener("change", function(){
+  S.ship = this.value;
+  for (var i=0;i<DATA.shipping.length;i++) if (DATA.shipping[i].id === S.ship) $("ship-hint").textContent = DATA.shipping[i].hint;
+  render();
+});
+["p-qty","p-bagcolor","p-printcolor","p-clichesizes","s-kg","s-qty","c-qty","c-price","c-bagcolor","c-printcolor","n-qty","k-qty","deposit",
+ "st-mode","th-size","th-qty","th-price","th-cliche","th-bagcolor","th-printcolor","st-size","st-qty","st-bulk","st-piece","cv-weight","cv-qty"].forEach(function(id){
+  $(id).addEventListener("input", render);
+  $(id).addEventListener("change", render);
+});
+
+/* التشغيل */
+initSelects();
+$("c-price").value = DATA.cake.known[S.cakeSize] || "";
+$("cake-hint").textContent = "السعر المسجل: 30×30 = 5.50 جنيه (لون واحد).";
+$("ship-hint").textContent = DATA.shipping[0].hint;
+thRefresh(true);
+stRefresh();
+syncPlain();
+var bar = document.createElement("div");
+bar.className = "bottombar"; bar.id = "bbar";
+bar.innerHTML = '<div><div class="bl">الإجمالي بالجنيه</div><div class="bv money">—</div></div><button type="button" id="gobtn">شوف التفصيل</button>';
+document.body.appendChild(bar);
+$("gobtn").addEventListener("click", function(){ $("result").scrollIntoView({behavior:"smooth", block:"start"}); });
+render();
+</script>
+</body>
+</html>
